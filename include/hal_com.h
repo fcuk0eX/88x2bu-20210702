@@ -466,6 +466,7 @@ ParseQualifiedString(
 		char *In,
 		u32 *Start,
 		char *Out,
+		u32 OutSize,
 		char LeftQualifier,
 		char RightQualifier
 );

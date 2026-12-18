@@ -14174,11 +14174,12 @@ ParseQualifiedString(
 			char	*In,
 			u32	*Start,
 			char	*Out,
+			u32	OutSize,
 			char		LeftQualifier,
 			char		RightQualifier
 )
 {
-	u32	i = 0, j = 0;
+	u32	i = 0, j = 0, len = 0;
 	char	c = In[(*Start)++];
 
 	if (c != LeftQualifier)
@@ -14193,7 +14194,13 @@ ParseQualifiedString(
 		return _FALSE;
 
 	j = (*Start) - 2;
-	strncpy((char *)Out, (const char *)(In + i), j - i + 1);
+	if (OutSize == 0)
+		return _FALSE;
+	len = j - i + 1;
+	if (len >= OutSize)
+		len = OutSize - 1;	/* clamp: never write past the caller's buffer */
+	strncpy((char *)Out, (const char *)(In + i), len);
+	Out[len] = '\0';
 
 	return _TRUE;
 }
