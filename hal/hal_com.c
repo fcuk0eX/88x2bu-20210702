@@ -14199,7 +14199,7 @@ ParseQualifiedString(
 	len = j - i + 1;
 	if (len >= OutSize)
 		len = OutSize - 1;	/* clamp: never write past the caller's buffer */
-	strncpy((char *)Out, (const char *)(In + i), len);
+	_rtw_memcpy((char *)Out, (const char *)(In + i), len);
 	Out[len] = '\0';
 
 	return _TRUE;
