@@ -99,6 +99,18 @@ the hardware to test the above.
 Note: Kernels earlier than 5.10 may work but are not tested or
 supported.
 
+### Kernel 7.2 build fixes
+
+This fork carries fixes for building the driver against Linux 7.2 kernel headers.
+
+Changes on branch `fix/parse-qualified-bounds`:
+
+- `ParseQualifiedString` takes the destination size and always NUL-terminates. Callers pass `sizeof(buffer)`, so long config fields no longer overrun the rate, channel, band and parameter buffers.
+- `hal/hal_com.c` and `hal/hal_com_phycfg.c` use `_rtw_memcpy` instead of `strncpy`, which Linux 7.2 headers no longer declare for these files.
+- `hal/phydm/phydm_debug.c` uses `_rtw_memcpy` for the C2H debug trace copy, for the same reason.
+
+Build status: the module builds with GCC 16 against `7.2.15+kali-amd64` headers and produces `88x2bu.ko` with vermagic `7.2.15+kali-amd64 SMP preempt mod_unload`. It has not yet been tested on hardware.
+
 ### Tested Compilers
 
 - gcc 12, 13 and 14
