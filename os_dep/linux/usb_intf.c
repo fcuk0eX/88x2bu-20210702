@@ -1255,7 +1255,10 @@ static void rtw_usb_primary_adapter_deinit(_adapter *padapter)
 #ifdef CONFIG_BT_COEXIST
 	if (1 == pwrctl->autopm_cnt) {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 33))
-		usb_autopm_put_interface(adapter_to_dvobj(padapter)->pusbintf);
+		/* Do not drop the runtime PM reference here: the USB core has already
+				 * released it when the interface unbinds, so this put underflows the
+				 * count ("Runtime PM usage count underflow!"). */
+				(void)0;
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 20))
 		usb_autopm_enable(adapter_to_dvobj(padapter)->pusbintf);
 #else
