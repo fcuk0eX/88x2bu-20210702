@@ -109,7 +109,22 @@ Changes on branch `fix/parse-qualified-bounds`:
 - `hal/hal_com.c` and `hal/hal_com_phycfg.c` use `_rtw_memcpy` instead of `strncpy`, which Linux 7.2 headers no longer declare for these files.
 - `hal/phydm/phydm_debug.c` uses `_rtw_memcpy` for the C2H debug trace copy, for the same reason.
 
-Build status: the module builds with GCC 16 against `7.2.15+kali-amd64` headers and produces `88x2bu.ko` with vermagic `7.2.15+kali-amd64 SMP preempt mod_unload`. It has not yet been tested on hardware.
+Build status: the module builds with GCC 16 against `7.2.15+kali-amd64` headers and produces `88x2bu.ko` with vermagic `7.2.15+kali-amd64 SMP preempt mod_unload`.
+
+Tested on Kali Linux (kernel `7.2.15+kali-amd64`) with a Realtek RTL8822BU adapter (USB ID `0bda:b812`) on a USB 2.0 port:
+
+- Joining a network: the driver implements the cfg80211 connect command but not the separate authenticate and associate commands. `wpa_supplicant` must therefore use the connect command. Add this to the interface section of the `wpa_supplicant` config:
+
+  ```
+  driver_param=force_connect_cmd=1
+  ```
+
+  Without it, association fails with `nl80211: Authenticate ... ret=-95` (operation not supported). With it, the adapter associates on 5 GHz and passes traffic.
+- Monitor mode: works on 2.4 GHz (channels 1 to 13) and 5 GHz. Captures show beacons and data frames with no drops.
+- Packet injection: `aireplay-ng --test` reports injection working on 2.4 GHz and 5 GHz, with 30 of 30 probe responses.
+- Unloading the module no longer logs `Runtime PM usage count underflow!` (the driver no longer drops a runtime PM reference that the USB core has already released).
+
+This is tested on one adapter and one Kali system. Other RTL88x2BU variants and kernels are untested.
 
 ### Tested Compilers
 
